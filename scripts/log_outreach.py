@@ -74,12 +74,24 @@ def ensure_tracking_csv() -> None:
 
 
 def next_outreach_id() -> str:
-    """outreach-NNNN where NNNN is the next available 4-digit suffix."""
+    """outreach-NNNN where NNNN is one greater than the highest existing suffix.
+
+    Using max(existing suffix) + 1 rather than len(rows) + 1 keeps IDs unique even
+    if rows are deleted or reordered in the hand-editable CSV — len-based numbering
+    would re-issue an already-used id after any deletion.
+    """
     ensure_tracking_csv()
     with TRACKING_PATH.open("r", encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
-    n = len(rows) + 1
-    return f"outreach-{n:04d}"
+    max_n = 0
+    for r in rows:
+        oid = (r.get("outreach_id") or "").strip()
+        if oid.startswith("outreach-"):
+            try:
+                max_n = max(max_n, int(oid[len("outreach-"):]))
+            except ValueError:
+                continue
+    return f"outreach-{max_n + 1:04d}"
 
 
 def hash_recipient(recipient_id: str) -> str:
