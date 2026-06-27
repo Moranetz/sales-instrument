@@ -131,7 +131,13 @@ def evidence_tier(diff: dict) -> str:
         return "STRONG EVIDENCE"
     if ci80_excludes_zero and not ci95_excludes_zero:
         return "SUGGESTIVE"
-    if practical and ci80_excludes_zero:
+    # Practically-significant effect (|median| >= 0.03) but the credible intervals
+    # still include zero (weak statistical evidence). Once the two branches above
+    # are passed, reaching here with `practical` True implies the 80% CI includes
+    # zero, so this is exactly the "big effect, weak evidence" tier documented in
+    # the README. The previous guard `practical and ci80_excludes_zero` was
+    # unreachable (if the 80% CI excluded zero we would have returned above).
+    if practical:
         return "PRACTICAL EVIDENCE"
     return "NULL"
 
