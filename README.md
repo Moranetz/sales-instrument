@@ -17,7 +17,7 @@ Only the first two sentences of a message follow the assigned structure. The res
 
 ## Run it
 
-Python 3.9 or newer, standard library only.
+Python 3.10 or newer, standard library only.
 
 ```bash
 # One command per send: assigns the arm, shows its rules, records the opener.
@@ -47,7 +47,7 @@ Results are written to `results/posteriors_<outcome>_<prior>.csv` and `results/p
 
 ## Verification
 
-`python3 -m unittest discover tests` runs 13 tests. They check that the assignment is deterministic and balanced (4,000 synthetic IDs, each arm between 900 and 1,100), that the salt has not moved, that the tiers match §4.1, that hand-edited `Yes` and `TRUE` outcomes are counted, and that a synthetic 400-row study runs end to end and calls a 2% vs 12% split STRONG. GitHub Actions runs them on Python 3.9 and 3.12 on every push.
+`python3 -m unittest discover tests` runs 13 tests. They check that the assignment is deterministic and balanced (4,000 synthetic IDs, each arm between 900 and 1,100), that the salt has not moved, that the tiers match §4.1, that hand-edited `Yes` and `TRUE` outcomes are counted, and that a synthetic 400-row study runs end to end and calls a 2% vs 12% split STRONG. GitHub Actions runs them on Python 3.10 and 3.12 on every push.
 
 ## Limits
 
