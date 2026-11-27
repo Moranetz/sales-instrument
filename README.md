@@ -1,88 +1,60 @@
-# sales-instrument — Tier 1
+# sales-instrument, Tier 1
 
-> Pre-registered A/B test of opener-structure variants on cold-outreach reply rate. The first installment of the **Closer Foundation** capability-multiplier track.
+A pre-registered A/B test of four opener structures on cold-outreach reply rate, run on one person's own outbound messages. The protocol is in [PROTOCOL.md](PROTOCOL.md). The scripts here assign each recipient to an arm, log the send, collect the outcome after 14 days, and analyse the result.
 
-**Status:** Tier 1 pre-registered, scaffolded, and ready to execute. Data collection begins when Marion runs her next cold-outreach decision through `scripts/assign_condition.py` and logs it in `data/outreach_tracking.csv`.
+The study has not started. `data/outreach_tracking.csv` does not exist until the first send is logged, and `analyze.py` says so when run.
 
----
+## The four arms
 
-## The premise
+Only the first two sentences of a message follow the assigned structure. The rest is written as usual.
 
-Sales operators rarely run pre-registered A/B tests on their own outbound. The default discipline is vibes-based iteration — try a new opener, eyeball whether it "feels better," iterate. This overfits to the operator's intuitions about a small recent-recipients sample rather than producing a generalizable effect.
+| Arm | Opener | Example shape |
+|---|---|---|
+| A | Calibrated question | A recent thing the recipient published, then a how or what question that cannot be answered yes or no. |
+| B | Social proof | A proof point specific to the recipient: a named mutual connection, a recent win of theirs. |
+| C | Concrete detail | A specific, observable detail ("slide 14", "Table 3") and a connection to it. |
+| D | Shared enemy | A category the recipient has publicly rejected, and their work framed as that rejection. |
 
-This study pre-registers a 4-arm A/B test on Marion's own outbound outreach pipeline (job search + network-building + sales-adjacent outreach). N=100 per arm = 400 outreach decisions over 12 weeks.
+## Run it
 
-## What it actually does
-
-The pipeline:
-
-1. **Pre-registered randomization** — every recipient gets deterministically assigned to one of 4 opener-structure conditions via SHA-256 hash of recipient_id + salt. Salt is committed to git before any recipient is contacted, preventing mid-study manipulation.
-2. **Structured tracking** — every outreach decision logged in `data/outreach_tracking.csv` with the condition, sent timestamp, and outcome columns left blank until reply (or 14-day cutoff).
-3. **Bayesian beta-binomial analysis** — when N hits 400 (or 12 weeks elapses, whichever first), `scripts/analyze.py` produces per-arm posterior reply-rate estimates with 95% credible intervals plus pairwise differences classified by pre-registered evidence tiers.
-
-## The 4 conditions
-
-- **A. Calibrated-question opener** — Voss/MI tradition. "How are you thinking about [X]?", "What's the [Y] question you're solving for?"
-- **B. Social-proof opener** — recipient-specific social proof (shared connection, third-party reference, recipient win).
-- **C. Concrete-CLT opener** — specific, near, observable detail. "I noticed [specific recent change] at [recipient's company]."
-- **D. Shared-enemy opener** — in-group construction via shared frustration with an external category. High-risk-high-reward.
-
-## How to run the study
+Python 3.9 or newer, standard library only.
 
 ```bash
-# For each cold-outreach decision:
-python3 scripts/assign_condition.py "in/<recipient-linkedin-handle>"
-# Output: "A_calibrated_question" or "B_social_proof" or ...
+# One command per send: assigns the arm, shows its rules, records the opener.
+python3 scripts/log_outreach.py
 
-# Write the opener in the assigned structure. Send.
+# Fourteen days later: asks for each overdue row's outcome and writes it back.
+python3 scripts/check_in.py
 
-# Log it in data/outreach_tracking.csv (copy from outreach_tracking_template.csv):
-#   outreach_id, recipient_id_hash, recipient_role, channel, condition,
-#   opener_text_first_two_sentences, sent_timestamp, ...
-
-# Wait 14 days. Update reply_received, reply_substantive, meeting_set columns.
-
-# After 12 weeks OR 400 decisions:
+# After 400 sends or 12 weeks, whichever comes first.
 python3 scripts/analyze.py
-# Output: per-arm posteriors + pairwise differences + evidence-tier classification
+python3 scripts/analyze.py --prior skeptical --outcome y_meeting
 ```
 
-## At a glance
+`scripts/assign_condition.py <recipient_id>` prints the arm on its own. The arm comes from SHA-256 of the lowercased ID joined to a salt that was committed before any send, so the same recipient always lands in the same arm and the assignment can be checked by anyone with the ID. The tracking file stores a 16-character hash of the ID, never the ID.
 
-- Pre-registered protocol: `PROTOCOL.md`
-- 4 conditions: opener-structure variants drawn from pre-registered behavioral-science traditions
-- Target N: 100 per arm = 400 total decisions
-- Study duration: 12 weeks (with hard stop)
-- Primary outcome: reply received within 14 days
-- Secondary outcomes: substantive reply, meeting set, time-to-first-reply
-- Power: ~85% to detect 4-point reply-rate lift between any two arms
-- Analysis: Bayesian beta-binomial with Beta(1, 19) weakly-informative prior (~5% reply-rate centered)
-- Sensitivity priors: Beta(1, 1) neutral, Beta(1, 99) skeptical
-- Evidence tiers: STRONG / SUGGESTIVE / PRACTICAL / NULL per pre-registered thresholds
-- Stopping rule: hard stop at 12 weeks. No interim analyses. No data inspection between sends.
+## Analysis
 
-## What this is not
+Each arm's reply rate gets a Beta-Binomial posterior. The primary prior is Beta(1, 19), centred near 5%. Beta(1, 1) and Beta(1, 99) are the sensitivity priors. Every pair of arms gets a posterior on the difference, reported as one of the tiers in PROTOCOL §4.1:
 
-- Not a sales-training manual.
-- Not an outreach-template generator.
-- Not a hypothesis-confirming exercise — the PI commits to reporting all four reply-rate posteriors with credible intervals regardless of which arm wins.
-- Not a multi-subject experiment — N=1 single-author personal pre-registered self-test for capability-development discipline.
+- STRONG EVIDENCE: the 95% interval excludes zero and the median gap is at least 3 points.
+- SUGGESTIVE: the 80% interval excludes zero and the 95% interval does not.
+- NULL: the 80% interval includes zero and the median gap is under 3 points.
 
-## Honest limitations
+Two outcomes fit none of these. A gap that is certain but under 3 points, or one of 3 points or more with an 80% interval that still crosses zero, prints as UNCLASSIFIED. Earlier versions printed both as NULL.
 
-- **N=1 operator.** Effects generalize to Marion's writing style, target audience, and time period. Not generalizable to all operators.
-- **Two-channel mixing.** Email and LinkedIn DM are pooled at primary analysis; channel is a pre-registered moderator at secondary analysis.
-- **Mid-study writing-style drift.** Operator-side improvement over 12 weeks of practice is a confound. Sensitivity analysis excludes the first 25 outreach decisions per arm.
-- **Manipulation fidelity.** First-two-sentences-only constraint; the rest of the message is the operator's normal style. This is a feature (controlled manipulation) not a bug (unrealistic full-message override).
+Results are written to `results/posteriors_<outcome>_<prior>.csv` and `results/pairwise_<outcome>_<prior>.csv`.
 
-## Series
+## Verification
 
-This is the first installment of the **Closer Foundation** capability-multiplier track. Sister repos:
+`python3 -m unittest discover tests` runs 13 tests. They check that the assignment is deterministic and balanced (4,000 synthetic IDs, each arm between 900 and 1,100), that the salt has not moved, that the tiers match §4.1, that hand-edited `Yes` and `TRUE` outcomes are counted, and that a synthetic 400-row study runs end to end and calls a 2% vs 12% split STRONG. GitHub Actions runs them on Python 3.9 and 3.12 on every push.
 
-- `closing-evidence-atlas` — pre-registered Bayesian meta-analysis of named closing techniques (the empirical foundation).
-- `delta-mechanics` — Tan et al. (2016) winning-arguments replication (methodology credential).
-- Future: `close-detector`, `closer-sparring`, `sales-instrument Tier 2/3`.
+## Limits
+
+One operator wrote every message, so any effect belongs to that writer, that audience and those twelve weeks. Email and LinkedIn messages are pooled in the primary analysis. The writer gets better with practice over the study. PROTOCOL.md plans two secondary analyses for these, a channel moderator and a run that drops each arm's first 25 sends; `analyze.py` does not implement either yet.
+
+Related: [closing-evidence-atlas](https://github.com/Moranetz/closing-evidence-atlas), a pre-registered meta-analysis of named closing techniques.
 
 ## License
 
-Code: MIT. Protocol, taxonomy, and tracking schema: CC-BY-4.0. Pre-registration hash committed to git for reproducibility.
+Code: MIT. Protocol, taxonomy and tracking schema: CC-BY-4.0.
