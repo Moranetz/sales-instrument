@@ -2,7 +2,8 @@
 """
 Deterministic-random assignment of outreach decisions to opener-structure arms.
 
-Per PROTOCOL.md §3.2: for each recipient, compute SHA-256(recipient_id + salt),
+Per PROTOCOL.md §3.2: for each recipient, compute
+SHA-256(lowercased recipient_id + "|" + salt),
 take the first 8 hex chars, mod 4 to assign to one of {A, B, C, D}.
 
 Pre-registered salt: "atlas-sales-instrument-tier1-2026-05-10".

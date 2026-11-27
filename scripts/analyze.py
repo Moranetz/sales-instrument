@@ -58,6 +58,11 @@ def percentile(values: list[float], p: float) -> float:
     return s[max(0, min(idx, len(s) - 1))]
 
 
+def is_yes(value: str | None) -> bool:
+    """True for 1/yes/true/y in any case, so a hand-edited 'Yes' still counts."""
+    return (value or "").strip().lower() in ("1", "yes", "true", "y")
+
+
 def load_tracking(path: Path) -> dict[str, dict[str, int]]:
     """Return per-arm counts: {condition: {"n": int, "y_reply": int, "y_substantive": int, "y_meeting": int}}"""
     counts = {c: {"n": 0, "y_reply": 0, "y_substantive": 0, "y_meeting": 0} for c in CONDITIONS}
@@ -69,11 +74,11 @@ def load_tracking(path: Path) -> dict[str, dict[str, int]]:
             if cond not in counts:
                 continue
             counts[cond]["n"] += 1
-            if (row.get("reply_received") or "").strip() in ("1", "yes", "true"):
+            if is_yes(row.get("reply_received")):
                 counts[cond]["y_reply"] += 1
-            if (row.get("reply_substantive") or "").strip() in ("1", "yes", "true"):
+            if is_yes(row.get("reply_substantive")):
                 counts[cond]["y_substantive"] += 1
-            if (row.get("meeting_set") or "").strip() in ("1", "yes", "true"):
+            if is_yes(row.get("meeting_set")):
                 counts[cond]["y_meeting"] += 1
     return counts
 
@@ -123,7 +128,13 @@ def pairwise_diff(post_i: dict, post_j: dict, label_i: str, label_j: str) -> dic
 
 
 def evidence_tier(diff: dict) -> str:
-    """Apply PROTOCOL §4.1 evidence-tier classification."""
+    """Apply the PROTOCOL.md section 4.1 evidence tiers.
+
+    The protocol defines three tiers. Two outcomes fall outside all three and are
+    reported as UNCLASSIFIED rather than folded into NULL:
+      - the 95% interval excludes zero but the median gap is under 3 points;
+      - the 80% interval includes zero but the median gap is 3 points or more.
+    """
     ci95_excludes_zero = diff["ci95_lower"] > 0 or diff["ci95_upper"] < 0
     ci80_excludes_zero = diff["ci80_lower"] > 0 or diff["ci80_upper"] < 0
     practical = abs(diff["median"]) >= 0.03
@@ -131,9 +142,9 @@ def evidence_tier(diff: dict) -> str:
         return "STRONG EVIDENCE"
     if ci80_excludes_zero and not ci95_excludes_zero:
         return "SUGGESTIVE"
-    if practical and ci80_excludes_zero:
-        return "PRACTICAL EVIDENCE"
-    return "NULL"
+    if not ci80_excludes_zero and not practical:
+        return "NULL"
+    return "UNCLASSIFIED"
 
 
 def main() -> int:
