@@ -16,6 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import analyze  # noqa: E402
 import assign_condition  # noqa: E402
 import log_outreach  # noqa: E402
+import power  # noqa: E402
 
 
 def diff(median, ci80, ci95):
@@ -101,6 +102,14 @@ class TrackingTests(unittest.TestCase):
             a_vs_d = next(p for p in pairs if p["i"].startswith("A") and p["j"].startswith("D"))
             self.assertEqual(a_vs_d["tier"], "STRONG EVIDENCE")  # 2% vs 12% on n=100 each
             self.assertTrue((Path(out) / "posteriors_y_reply_weakly_informative.csv").exists())
+
+
+class PowerTests(unittest.TestCase):
+    def test_big_gap_is_usually_found(self):
+        self.assertGreater(power.simulate(0.05, 0.25, 200, runs=60, draws=600).get("STRONG EVIDENCE", 0), 0.9)
+
+    def test_small_gap_is_usually_missed_at_100(self):
+        self.assertLess(power.simulate(0.05, 0.09, 100, runs=120, draws=600).get("STRONG EVIDENCE", 0), 0.4)
 
 
 class LoggerHelperTests(unittest.TestCase):

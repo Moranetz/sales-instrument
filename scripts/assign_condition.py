@@ -6,7 +6,7 @@ Per PROTOCOL.md §3.2: for each recipient, compute
 SHA-256(lowercased recipient_id + "|" + salt),
 take the first 8 hex chars, mod 4 to assign to one of {A, B, C, D}.
 
-Pre-registered salt: "atlas-sales-instrument-tier1-2026-05-10".
+Fixed salt: "atlas-sales-instrument-tier1-2026-05-10".
 Committed to git before any recipient is contacted.
 
 Usage:
@@ -28,7 +28,7 @@ import argparse
 import hashlib
 import sys
 
-# Pre-registered salt — committed to git before any recipient is contacted.
+# Fixed salt — committed to git before any recipient is contacted.
 # DO NOT CHANGE THIS without logging a Deviation per PROTOCOL.md §5.
 PRE_REGISTERED_SALT = "atlas-sales-instrument-tier1-2026-05-10"
 
@@ -47,7 +47,7 @@ def main() -> int:
     p = argparse.ArgumentParser(description="Assign outreach recipient to opener condition.")
     p.add_argument("recipient_id", help="Stable identifier (LinkedIn handle, email, name slug)")
     p.add_argument("--salt", default=PRE_REGISTERED_SALT,
-                   help="Salt (default: pre-registered). Changing this is a protocol deviation.")
+                   help="Salt (default: the fixed one). Changing this is a protocol deviation.")
     args = p.parse_args()
     condition = assign(args.recipient_id, args.salt)
     print(condition)

@@ -1,182 +1,113 @@
-# sales-instrument Tier 1 — Pre-Registered A/B Test of Outbound-Message Opener Structure
+# Test plan: which opener gets more replies to a cold message?
 
-**Title:** Pre-registered A/B test of opener-structure variants on cold-outreach reply rate.
+Written 10 May 2026 by Marion Moranetz. Revised 26 December 2026, before any message was sent. This plan isn't registered anywhere outside this repository, and earlier versions wrongly called it "pre-registered". The [change log](#changes) at the end says what else moved.
 
-**Pre-registration platform:** OSF Pre-registration (link to be added after submission).
+## 1. The question
 
-**Author:** Marion Moranetz.
+People who send cold messages usually change an opener, look at a few replies and go with their gut. This test assigns openers at random and counts.
 
-**Date drafted:** 2026-05-10. **Status:** Pre-registration draft v0.1.
+**Main question:** does the opener change how many people reply?
 
----
+**Second question:** does the answer differ for founders, operators and investors?
 
-## 1. Background and motivation
+My guesses, written down so I can be wrong in public:
 
-Cold outbound outreach (cold emails, cold LinkedIn DMs, cold cold-calls) is the foundational sales operator skill. Reply rate is the load-bearing outcome — it dominates everything downstream (meeting-set rate, opportunity-creation rate, closed-won rate) by orders of magnitude. Industry-reported reply rates on cold outbound range from 1% (poorly targeted, generic, unpersonalized) to 15% (extremely well-targeted, hand-personalized, multi-touch).
+1. Questions and social proof will land within 3 points of each other.
+2. Openers about a concrete detail will beat vague ones.
+3. The shared-enemy opener will have the widest spread, because it annoys people when the guess about them is wrong.
 
-Despite this, sales operators rarely run pre-registered A/B tests on their own outbound. The default discipline is "vibes-based" iteration — try a new opener, eyeball whether it "feels better", iterate. This produces overfitting to the operator's intuitions about the small sample of recent recipients rather than a generalizable effect.
+If none of that holds, I expect all four within 2 points of each other.
 
-This study pre-registers a 4-arm A/B test on the principal investigator's (PI's) own outbound outreach pipeline. The PI is currently sending cold outreach in the context of a job search (Stripe Funded Startups AE-track applications, behavioral-research-adjacent founder DMs, and conference network-building) and has a constant flow of ~30-50 outreach decisions per week.
+## 2. Who counts
 
-## 2. Research questions and hypotheses
-
-**Primary RQ:** Does opener structure (which of 4 pre-specified opener-structure types) causally affect reply rate?
-
-**Secondary RQ:** Does opener-structure effect differ across recipient role (founder vs. operator vs. recruiter)?
-
-**Pre-registered hypotheses (directional priors, registered as priors not predictions):**
-
-- **H1 (directional prior).** Calibrated-question openers (Voss/MI tradition) will produce reply rates within 1-3 percentage points of social-proof openers, with neither dominating. Rationale: meta-analytic evidence on calibrated questions in MI literature (1,500+ RCTs) and on social-proof in marketing literature both support meaningful but not dramatic effects; the joint expectation is that both will outperform a generic baseline.
-- **H2 (directional prior).** Concrete-CLT framing (low-construal-level, specific details) will outperform abstract framing on cold outreach because cold recipients have low priors on the sender and benefit from concrete signals over abstract claims.
-- **H3 (directional prior).** Shared-enemy openers (in-group construction via shared frustration) will produce the largest effect size but with the largest variance, because they're high-risk-high-reward — they land hard when the in-group construction is accurate and fail hard when it isn't.
-
-**Null hypothesis (default if data does not move the prior):** All four opener structures produce reply rates within ±2 percentage points of each other.
-
-The PI commits to reporting all four reply-rate posteriors with credible intervals, regardless of whether they confirm any specific hypothesis.
+A message counts if the person is a stranger I haven't spoken to in six months, I would have written to them anyway, and it's about work. Friends, former colleagues, group messages and anyone who has asked not to be contacted are out.
 
 ## 3. Design
 
-### 3.1 Experimental factor
+### 3.1 The four openers
 
-**Opener structure** (4 levels, between-subjects per recipient):
+Only the first two sentences change. [protocol/opener_templates.md](protocol/opener_templates.md) has the rules for each.
 
-- **A. Calibrated-question opener.** Opens with a calibrated question per Voss/MI's OARS framework: "How are you thinking about [X]?", "What's the [Y] question you're solving for right now?", "How does [Z] change your thinking on [W]?". The question is specific, references something the recipient has published/posted/done, and invites elaboration rather than a yes/no answer.
+| | Opener | First two sentences |
+|---|---|---|
+| A | Calibrated question | Something they published recently, then a how or what question |
+| B | Social proof | A proof point about them, such as a named mutual connection |
+| C | Concrete detail | One specific thing I noticed and why it matters |
+| D | Shared enemy | A practice they have publicly rejected |
 
-- **B. Social-proof opener.** Opens with a brief social-proof anchor: a third-party reference, a shared connection, a recently-published recipient win that the PI is reacting to, or a count-based proof point ("I noticed your team is one of N companies doing [X]"). Avoids "many other founders are doing Y" (generic social proof), uses recipient-specific social proof.
+### 3.2 Random assignment
 
-- **C. Concrete-CLT opener.** Opens with concrete-construal-level framing — specific, near, observable detail. "I noticed [specific recent change] at [recipient's company]" or "I've been reading your [specific output] and the [specific subsection] landed for me because [specific reason]." Avoids abstract framing ("I admire your work").
+`scripts/assign_condition.py` hashes the person's ID with a fixed salt, so the same person always gets the same opener and I can't pick a favourite.
 
-- **D. Shared-enemy opener.** Opens with an in-group construction via shared frustration with an external category: "Most behavioral-science 'best practices' are folklore until someone audits them — I noticed your work doesn't do that, which is rare." Avoids generic complaint (must be specific to a category the recipient has already signaled they reject).
+### 3.3 What gets measured
 
-### 3.2 Randomization
+The main outcome is any human reply within 14 days. Bounces and out-of-office messages don't count.
 
-For each outreach decision the PI makes, the opener-structure condition is assigned by a pseudo-random number derived from a SHA-256 hash of the recipient's `(linkedin_handle | email | name)` plus a study-specific salt. This produces:
+I also record whether the reply had more than 20 words about the message itself, and whether it led to a meeting.
 
-- A deterministic assignment per recipient (no manipulation of randomization mid-study).
-- A balanced 25%/25%/25%/25% allocation across the 4 arms in expectation.
-- A re-verifiable assignment — any reviewer can compute which arm the recipient was assigned to.
+### 3.4 How many messages
 
-The salt and hash function are committed to git before any recipient is contacted. The randomization script is `scripts/assign_condition.py`.
+The first round is 100 messages per opener, 400 in all, or 12 weeks, whichever comes first.
 
-### 3.3 Outcome measures
+That is only enough to find a big difference. `scripts/power.py` makes up studies and scores them with the rules in 4.1:
 
-**Primary outcome:** *Reply received within 14 calendar days of initial outreach*. Binary (1/0). Operationalization: any response from the recipient via the channel used (email, LinkedIn DM, etc.) that is not an automated bounce/out-of-office. An out-of-office message followed by a substantive reply 18 days later is *not* counted; the 14-day cutoff is the primary outcome to keep follow-up procedures consistent.
+| True reply rates | Messages per opener | Gap found |
+|---|---|---|
+| 5% and 9% | 100 | about 17% of the time |
+| 5% and 12% | 100 | about 37% |
+| 5% and 15% | 100 | about 68% |
+| 5% and 9% | 650 | about 73% |
 
-**Secondary outcomes:**
+So a "no difference" result from the first round won't mean the openers work equally well. The May version of this plan said 100 per opener had about 85% power to find 5% against 9%. That was wrong.
 
-- *Substantive reply received within 14 days* (Binary): reply contains > 20 words and engages with the content of the original outreach (not just "thanks").
-- *Meeting set within 14 days* (Binary): reply explicitly proposes or accepts a meeting/call.
-- *Time-to-first-reply* (continuous, log-transformed): hours from initial send to first non-automated reply, censored at 14 days.
+If the first round finds nothing, the next one should compare two openers with at least 650 messages each.
 
-### 3.4 Sample size and power
+### 3.5 Before each send
 
-Expected baseline reply rate from prior PI experience on cold outreach: **4-7%**. Target detectable effect: **+4 percentage points** (e.g., 5% baseline → 9% best arm).
+- The person fits section 2.
+- I don't already have a strong feeling about which opener suits them.
+- The first two sentences follow the assigned opener. If I'd have to make something up, I skip the person.
 
-For a 4-arm pairwise comparison with two-sided α = 0.05 and 80% power:
+## 4. Analysis
 
-- Approximate power calculation using a beta-binomial framework with N=80 per arm gives ~78% power to detect a 4-point lift between any two arms.
-- N=100 per arm gives ~85% power.
-- **Pre-registered target: N=100 per arm = 400 outreach decisions total.**
+### 4.1 Main analysis
 
-At ~30-50 outreach decisions per week, this represents 8-13 weeks of study duration. **Pre-registered study duration: 12 calendar weeks** (with hard stop at 12 weeks regardless of N).
+Each opener's reply rate starts from Beta(1, 19), centred on 5%. For every pair, the script estimates the difference and labels it:
 
-### 3.5 Inclusion criteria for outreach decisions
+| Label | When |
+|---|---|
+| Strong evidence | The 95% interval excludes zero and the middle estimate is at least 3 points |
+| Suggestive | The 80% interval excludes zero but the 95% interval doesn't |
+| Null | The 80% interval includes zero and the middle estimate is under 3 points |
 
-A given outreach decision enters the study if and only if all of:
+Anything else is printed as unclassified.
 
-- The recipient is a cold contact (no prior interaction in the last 6 months).
-- The PI would have sent outreach to this recipient regardless of the study (i.e., the study does not motivate sending; the study assigns the arm to send).
-- The outreach is for a recruiting/network-building/sales-adjacent purpose (excludes personal-relationship messages, social-event invitations, etc.).
-- The PI has not pre-formed a strong opinion about which arm would work best for this specific recipient (to avoid selection bias).
-- The first message contains the assigned opener structure within the first two sentences.
+### 4.2 Other analyses
 
-### 3.6 Exclusion criteria
+The same model runs on the longer-reply and meeting outcomes. Splitting by the person's role is planned but not built.
 
-- Recipients in the PI's existing close network.
-- Internal employees of the PI's prior employers.
-- Recipients who have publicly opted out of cold outreach.
-- Outreach via group/broadcast channels (Slack DMs to channels, Discord broadcasts, etc.); the study is for 1-to-1 outreach only.
+### 4.3 Checks
 
-## 4. Analysis plan
+I'll repeat the main analysis from Beta(1, 1) and Beta(1, 99). Leaving out each opener's first 25 messages, while I'm still learning to write them, is planned but not built.
 
-### 4.1 Primary analysis
+### 4.4 Stopping
 
-Bayesian beta-binomial model per arm:
+I won't look at reply rates by opener until the round ends. Someone who hasn't replied by day 14 counts as no reply.
 
-For each arm $i \in \{A, B, C, D\}$:
+## 5. Changes after the first send
 
-$$y_i \sim \text{Binomial}(n_i, \theta_i)$$
-$$\theta_i \sim \text{Beta}(\alpha_0, \beta_0)$$
+Once a message goes out, any change to this plan goes in a file called `PROTOCOL_DEVIATIONS.md` with the date and the reason.
 
-With **weakly-informative prior** $\alpha_0 = 1, \beta_0 = 19$, centering the prior on a 5% reply rate with prior strength equivalent to 20 observations.
+## 6. What this can't tell you
 
-For each pair $(i, j)$, the posterior on $\theta_i - \theta_j$ is computed via Monte Carlo sampling from the marginal posteriors.
+I write every message and I'm the one being tested. Whatever wins is what worked for me, with those people, in those weeks.
 
-**Pre-registered effect-size thresholds:**
+People aren't told they're part of a test. Names and addresses never go in this repository, only a short hash.
 
-- *Practical significance threshold*: absolute difference $|\theta_i - \theta_j| \geq 0.03$ (3 percentage points)
-- *Strong evidence*: 95% credible interval on $\theta_i - \theta_j$ excludes zero AND posterior median $|\theta_i - \theta_j| \geq 0.03$
-- *Suggestive*: 80% credible interval excludes zero, but 95% does not
-- *Null*: 80% credible interval includes zero and posterior median $|\theta_i - \theta_j| < 0.03$
+## 7. Reporting
 
-### 4.2 Secondary analyses
+The report covers all four openers, including the guesses that turned out wrong.
 
-- *Substantive-reply outcome* — same model, secondary outcome data
-- *Meeting-set outcome* — same model, secondary outcome data
-- *Time-to-first-reply* — log-normal regression with condition as predictor
-- *Role-moderator analysis* — pre-registered logistic regression with condition × recipient_role interaction (founder vs. operator vs. recruiter vs. other)
+## Changes
 
-### 4.3 Sensitivity analyses
-
-- Replicate primary analysis with neutral prior (Beta(1, 1)).
-- Replicate with skeptical prior (Beta(1, 99)) centered on 1% reply rate.
-- Replicate excluding the first 25 outreach decisions per arm (to allow PI's writing-style stabilization).
-
-### 4.4 Stopping rules
-
-The study runs for exactly **12 calendar weeks** from the first outreach send. No interim analyses. No data inspection between sends. The PI commits not to inspect arm-level reply rates until week 12 closes.
-
-If a recipient never replies, the outcome remains 0 (no censoring imputation).
-
-If the PI's outreach volume drops below 10 decisions/week for two consecutive weeks, the study pauses; the pause counts against the 12-week clock.
-
-## 5. Pre-registered deviation log policy
-
-This protocol is binding once committed to git and submitted to OSF. Any change after that point is logged in `PROTOCOL_DEVIATIONS.md` with:
-
-- Date
-- Section affected
-- Change
-- Empirical justification
-
-The deviation log is reported in the final preprint per Open Science Framework reporting guidance.
-
-## 6. Conflicts of interest
-
-The PI is the same person whose outreach is being studied. This is an N=1 single-author personal A/B test, not a multi-subject experiment. The study's purpose is operator self-improvement and as a candidate-class-of-one demonstration of pre-registered self-experimentation discipline. The PI commits to reporting the results honestly regardless of which arm wins (or whether any arm wins).
-
-## 7. Open materials
-
-All materials are public on the GitHub repo `Moranetz/sales-instrument`:
-
-- Pre-registered protocol: `PROTOCOL.md`
-- Randomization script: `scripts/assign_condition.py`
-- Outcome tracking schema: `data/outreach_tracking.csv`
-- Analysis script: `scripts/analyze.py`
-- Deviation log: `PROTOCOL_DEVIATIONS.md`
-- Per-arm reply-rate posteriors: `results/arm_posteriors.json` (populated at week 12)
-
-Recipient identifiers will be hashed in the public dataset to preserve recipient privacy.
-
-## 8. Reporting
-
-Final report is committed to the repo at week 12 plus 1 week (allowing for late replies to come in). Report structure:
-
-- Headline reply-rate by arm (with credible intervals)
-- Pairwise posterior comparisons
-- Moderator analyses
-- Sensitivity analyses
-- Honest discussion of what surprised the PI and what didn't
-- Pre-registered hypotheses outcome (confirmed/disconfirmed/inconclusive)
-
-The final report is shared publicly on LinkedIn as the closing post of the sales-instrument Tier 1 study.
+**26 December 2026, before any sends:** corrected the sample-size claim, dropped the words "pre-registered", removed background figures that had no source, and swapped recruiters for investors.

@@ -104,7 +104,7 @@ def prompt(label: str, default: str = "") -> str:
 def main() -> int:
     p = argparse.ArgumentParser(description="Log one outreach decision under Tier 1 protocol.")
     p.add_argument("--recipient", help="Recipient identifier (linkedin handle, email, name slug)")
-    p.add_argument("--role", help="Recipient role: founder / operator / recruiter / other")
+    p.add_argument("--role", help="Recipient role: founder / operator / investor / other")
     p.add_argument("--channel", help="Channel: email / linkedin / other")
     p.add_argument("--non-interactive", action="store_true", help="Skip prompts if all args provided")
     args = p.parse_args()
@@ -132,7 +132,7 @@ def main() -> int:
     print("INCLUSION CHECK (PROTOCOL §3.5):")
     print("  • Recipient is cold (no interaction in last 6 months)?       Y / N")
     print("  • You'd have sent outreach regardless of the study?            Y / N")
-    print("  • Outreach is for recruiting / network / sales-adjacent?       Y / N")
+    print("  • The message is about work?                                Y / N")
     print("  • No pre-formed strong opinion which arm would fit?            Y / N")
     print()
     if not args.non_interactive:
@@ -161,7 +161,7 @@ def main() -> int:
             if confirm.lower() not in ("y", "yes"):
                 return 0
 
-    role = args.role or prompt("Recipient role (founder / operator / recruiter / other)", "other")
+    role = args.role or prompt("Recipient role (founder / operator / investor / other)", "other")
     channel = args.channel or prompt("Channel (email / linkedin / other)", "email")
     notes = prompt("Notes (optional)", "")
 
