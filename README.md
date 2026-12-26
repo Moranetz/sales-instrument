@@ -1,10 +1,29 @@
-# sales-instrument, Tier 1
+# sales-instrument
 
-A planned A/B test of four opener structures on cold-outreach reply rate, using one person's own outbound messages. The plan was written before any sends, but it is not registered anywhere outside this repository. The protocol is in [PROTOCOL.md](PROTOCOL.md). The scripts here assign each recipient to an arm, log the send, collect the outcome after 14 days, and analyse the result.
+You try a new opener on your cold emails. The old one got 5 replies out of 100 and the new one gets 9. Is it better?
 
-The study has not started. `data/outreach_tracking.csv` does not exist until the first send is logged, and `analyze.py` says so when run.
+You can't tell yet. If the new opener really does take you from 5% to 9%, a test with 100 emails each will show it about one time in six. With 650 each, it's about three times in four.
 
-## The four arms
+```bash
+python3 scripts/power.py --low 0.05 --high 0.09 --n 100 650
+```
+
+Put in your own reply rates and the number of emails you can send. The script makes up 400 tests with those numbers, scores each one with the rules below, and counts how often the better opener was found. It needs Python 3.10 or newer and nothing else.
+
+| True reply rates | Emails per opener | Gap found |
+|---|---|---|
+| 5% and 9% | 100 | about 17% |
+| 5% and 12% | 100 | about 37% |
+| 5% and 15% | 100 | about 68% |
+| 5% and 9% | 650 | about 73% |
+
+I built it after getting this wrong. My own plan for testing four openers said 100 emails each would catch the jump from 5% to 9% about 85% of the time.
+
+## The test I planned
+
+The rest of this project is that test. It hasn't started: no message has been sent. The plan is in [PROTOCOL.md](PROTOCOL.md), and it isn't registered anywhere outside this repository. The scripts pick an opener for each person at random, log the message, ask for the outcome after 14 days and work out the result.
+
+### The four openers
 
 Only the first two sentences of a message follow the assigned structure. The rest is written as usual.
 
@@ -15,9 +34,7 @@ Only the first two sentences of a message follow the assigned structure. The res
 | C | Concrete detail | A specific, observable detail ("slide 14", "Table 3") and a connection to it. |
 | D | Shared enemy | A category the recipient has publicly rejected, and their work framed as that rejection. |
 
-## Run it
-
-Python 3.10 or newer, standard library only.
+### Running it
 
 ```bash
 # One command per send: assigns the arm, shows its rules, records the opener.
@@ -32,16 +49,6 @@ python3 scripts/analyze.py --prior skeptical --outcome y_meeting
 ```
 
 `scripts/assign_condition.py <recipient_id>` prints the arm on its own. The arm comes from SHA-256 of the lowercased ID joined to a salt that was committed before any send, so the same recipient always lands in the same arm and the assignment can be checked by anyone with the ID. The tracking file stores a 16-character hash of the ID, never the ID.
-
-## How many messages you need
-
-`power.py` makes up studies with the reply rates you give it and scores them with this project's own rules. You can use it for your own cold emails.
-
-```bash
-python3 scripts/power.py --low 0.05 --high 0.09 --n 100 650
-```
-
-With 100 messages per opener, a real jump from 5% to 9% replies is found about one time in six. With 650 it's about three times in four. The first round here is 100 per opener, so it can only find a big difference.
 
 ## Analysis
 
