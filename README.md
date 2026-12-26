@@ -1,6 +1,6 @@
 # sales-instrument, Tier 1
 
-A pre-registered A/B test of four opener structures on cold-outreach reply rate, run on one person's own outbound messages. The protocol is in [PROTOCOL.md](PROTOCOL.md). The scripts here assign each recipient to an arm, log the send, collect the outcome after 14 days, and analyse the result.
+A planned A/B test of four opener structures on cold-outreach reply rate, using one person's own outbound messages. The plan was written before any sends, but it is not registered anywhere outside this repository. The protocol is in [PROTOCOL.md](PROTOCOL.md). The scripts here assign each recipient to an arm, log the send, collect the outcome after 14 days, and analyse the result.
 
 The study has not started. `data/outreach_tracking.csv` does not exist until the first send is logged, and `analyze.py` says so when run.
 
@@ -53,7 +53,7 @@ Results are written to `results/posteriors_<outcome>_<prior>.csv` and `results/p
 
 One operator wrote every message, so any effect belongs to that writer, that audience and those twelve weeks. Email and LinkedIn messages are pooled in the primary analysis. The writer gets better with practice over the study. PROTOCOL.md plans two secondary analyses for these, a channel moderator and a run that drops each arm's first 25 sends; `analyze.py` does not implement either yet.
 
-Related: [closing-evidence-atlas](https://github.com/Moranetz/closing-evidence-atlas), a pre-registered meta-analysis of named closing techniques.
+Related: [closing-evidence-atlas](https://github.com/Moranetz/closing-evidence-atlas), a search for experiments behind named closing techniques.
 
 ## License
 
