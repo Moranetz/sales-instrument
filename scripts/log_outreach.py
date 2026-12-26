@@ -78,8 +78,10 @@ def next_outreach_id() -> str:
     ensure_tracking_csv()
     with TRACKING_PATH.open("r", encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
-    n = len(rows) + 1
-    return f"outreach-{n:04d}"
+    # One above the highest ID in use, so deleting a row never reissues an old ID.
+    used = [r.get("outreach_id") or "" for r in rows]
+    numbers = [int(u[9:]) for u in used if u.startswith("outreach-") and u[9:].isdigit()]
+    return f"outreach-{max(numbers, default=0) + 1:04d}"
 
 
 def hash_recipient(recipient_id: str) -> str:
