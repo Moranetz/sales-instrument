@@ -64,6 +64,7 @@ a { color:inherit; text-underline-offset:3px; }
     <h2>How it decides</h2>
     <p class="note" style="margin-top:12px">It calls a winner when it's at least 97.5% sure the better email is better, and its best estimate of the gap is 3 replies per 100 or more. It starts out assuming that about 5 in 100 cold emails get a reply, so a few lucky replies don't move it much.</p>
     <p class="note">It assumes you choose at random who gets which email. If the new one goes to warmer people, no amount of arithmetic will fix that.</p>
+    <p class="note">Your numbers stay in this page's address. Bookmark it or send it, and it opens the way you left it.</p>
   </section>
 </main>
 <footer>Built after I planned a test like this and got its odds badly wrong. <a href="https://github.com/Moranetz/sales-instrument">How it works</a></footer>
@@ -104,11 +105,20 @@ function drawReal() {
     "too close": "Too close to call. Luck could easily make a gap like this."
   }[calc.verdict(y1, n1, y2, n2)];
 }
+// The numbers live in the address after the #, so a refresh keeps them and the link carries them.
+// That part of an address is never sent to a server.
+const boxes = [...plan.elements, ...real.elements].filter(el => el.name);
+function read() {
+  const link = new URLSearchParams(location.hash.slice(1));
+  for (const el of boxes) if (/^[\d.,%\s]{1,8}$/.test(link.get(el.name) || "")) el.value = link.get(el.name);
+}
+const keep = () => { try { history.replaceState(null, "", "#" + new URLSearchParams(boxes.map(el => [el.name, el.value.trim()]))); } catch {} };
 let wait;
-plan.addEventListener("input", () => { clearTimeout(wait); wait = setTimeout(drawPlan, 200); });
-real.addEventListener("input", drawReal);
+plan.addEventListener("input", () => { clearTimeout(wait); wait = setTimeout(() => { drawPlan(); keep(); }, 200); });
+real.addEventListener("input", () => { drawReal(); keep(); });
+addEventListener("hashchange", () => { read(); drawPlan(); drawReal(); });
 for (const f of [plan, real]) f.addEventListener("submit", e => e.preventDefault());
-drawPlan(); drawReal();
+read(); drawPlan(); drawReal();
 </script>
 </body>
 </html>
