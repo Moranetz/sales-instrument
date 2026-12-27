@@ -1,14 +1,20 @@
 # sales-instrument
 
-You try a new opener on your cold emails. The old one got 5 replies out of 100 and the new one gets 9. Is it better?
+A fair test can be too small to be worth running.
 
-You can't tell yet. If the new opener really does take you from 5% to 9%, a test with 100 emails each will show it about one time in six. With 650 each, it's about three times in four.
+Say your usual cold email gets 5 replies from 100 and a new one would get 9. That's nearly twice as good, and a test with 100 of each would find it about one time in six. The rest of the time you'd shrug and keep the old email.
+
+I had planned that test, with four openers and strict rules, and written that it would catch the difference 85% of the time. The rules were careful. The number of emails made them almost pointless. So the most useful thing here is the calculator I wrote after noticing: give it two reply rates and how many emails you can send, and it makes up 400 tests and counts how often the better one is found.
+
+With 650 of each, it finds that gap about three times in four. Many founders don't have 1,300 people to email, and for them the better answer may be to pick an opener and move on. The four-opener test is still here. No email has been sent.
+
+Put in your own reply rates and the number of emails you can send:
 
 ```bash
 python3 scripts/power.py --low 0.05 --high 0.09 --n 100 650
 ```
 
-Put in your own reply rates and the number of emails you can send. The script makes up 400 tests with those numbers, scores each one with the rules below, and counts how often the better opener was found. It needs Python 3.10 or newer and nothing else.
+The script scores each made-up test with the rules below. It needs Python 3.10 or newer and nothing else.
 
 | True reply rates | Emails per opener | Gap found |
 |---|---|---|
@@ -16,8 +22,6 @@ Put in your own reply rates and the number of emails you can send. The script ma
 | 5% and 12% | 100 | about 37% |
 | 5% and 15% | 100 | about 68% |
 | 5% and 9% | 650 | about 73% |
-
-I built it after getting this wrong. My own plan for testing four openers said 100 emails each would catch the jump from 5% to 9% about 85% of the time.
 
 ## The test I planned
 
