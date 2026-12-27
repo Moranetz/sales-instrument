@@ -8,13 +8,15 @@ I had planned that test, with four openers and strict rules, and written that it
 
 With 650 of each, it finds that gap about three times in four. Many founders don't have 1,300 people to email, and for them the better answer may be to pick an opener and move on. The four-opener test is still here. No email has been sent.
 
-Put in your own reply rates and the number of emails you can send:
+To try your own numbers, download this folder and open `index.html`. It also tells you whether results you already have mean anything. Nothing you type leaves your computer.
+
+The same sum from the command line:
 
 ```bash
 python3 scripts/power.py --low 0.05 --high 0.09 --n 100 650
 ```
 
-The script scores each made-up test with the rules below. It needs Python 3.10 or newer and nothing else.
+The page works the odds out exactly, so its answer never changes. The script makes up tests and scores each one with the rules below. It needs Python 3.10 or newer and nothing else.
 
 | True reply rates | Emails per opener | Gap found |
 |---|---|---|
@@ -70,13 +72,15 @@ Results are written to `results/posteriors_<outcome>_<prior>.csv` and `results/p
 
 ## Verification
 
-`python3 -m unittest discover tests` runs 15 tests. They check that the assignment is deterministic and balanced (4,000 synthetic IDs, each arm between 900 and 1,100), that the salt has not moved, that the tiers match §4.1, that hand-edited `Yes` and `TRUE` outcomes are counted, and that a synthetic 400-row study runs end to end and calls a 2% vs 12% split STRONG. Two more check that the sample-size script finds a big gap and misses a small one. GitHub Actions runs them on Python 3.10 and 3.12 on every push.
+`node tests/test_calc.js` checks the page against the script. `python3 -m unittest discover tests` runs 15 tests. They check that the assignment is deterministic and balanced (4,000 synthetic IDs, each arm between 900 and 1,100), that the salt has not moved, that the tiers match §4.1, that hand-edited `Yes` and `TRUE` outcomes are counted, and that a synthetic 400-row study runs end to end and calls a 2% vs 12% split STRONG. Two more check that the sample-size script finds a big gap and misses a small one. GitHub Actions runs them on Python 3.10 and 3.12 on every push.
 
 ## Limits
 
 One operator wrote every message, so any effect belongs to that writer, that audience and those twelve weeks. Email and LinkedIn messages are pooled in the primary analysis. The writer gets better with practice over the study. PROTOCOL.md plans two secondary analyses for these, a channel moderator and a run that drops each arm's first 25 sends; `analyze.py` does not implement either yet.
 
 Related: [closing-evidence-atlas](https://github.com/Moranetz/closing-evidence-atlas), a search for experiments behind named closing techniques.
+
+If you're still working out who to write to, [How nine software companies sell](https://github.com/Moranetz/gtm-teardowns) comes before this.
 
 ## License
 

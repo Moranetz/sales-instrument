@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Put in your reply rate and how many emails you can send. See how often a test would find the better one.">
+<meta name="color-scheme" content="light dark">
+<title>Is this email test worth running?</title>
+<style>
+:root { --bg:#f4f5f5; --ink:#14181c; --mid:#596067; --line:#d3d7d9; --faint:#9aa1a6; --accent:#8c1218;
+  --serif:Charter,"Bitstream Charter","Sitka Text",Cambria,Georgia,serif; --sans:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; color-scheme:light dark; }
+@media (prefers-color-scheme:dark) { :root { --bg:#14283a; --ink:#f1f3f4; --mid:#a8b6c2; --line:#30485d; --faint:#7189a0; --accent:#ff9a85; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 var(--sans); font-variant-numeric:tabular-nums; -webkit-text-size-adjust:100%; }
+main,header,footer { max-width:860px; margin:0 auto; padding-inline:32px; }
+h1,h2,p { margin:0; font-weight:400; }
+header { padding-block:28px; }
+h1 { font:400 20px/1.3 var(--serif); }
+.ask { font:400 36px/1.45 var(--serif); letter-spacing:-.015em; margin-top:40px; }
+.ask.small { font-size:26px; margin-top:20px; }
+input { font:inherit; letter-spacing:inherit; color:inherit; background:none; border:0; border-bottom:1px solid var(--faint); border-radius:0; padding:0; text-align:center; width:2.2em; }
+input.wide { width:3em; }
+@supports (field-sizing:content) { input, input.wide { field-sizing:content; width:auto; min-width:1.1em; } }
+input:hover { border-color:var(--accent); color:var(--accent); }
+:focus-visible { outline:2px solid var(--ink); outline-offset:4px; }
+.answer { font:400 24px/1.4 var(--serif); margin-top:56px; }
+.answer b { font-weight:400; color:var(--accent); }
+.tests { display:grid; grid-template-columns:repeat(25,1fr); gap:4px; margin:20px 0 8px; }
+.tests i { aspect-ratio:1; background:var(--line); }
+.tests i.hit { background:var(--accent); }
+.note { color:var(--mid); max-width:62ch; }
+.note + .note { margin-top:12px; }
+h2 { font:400 24px/1.3 var(--serif); }
+section { border-top:1px solid var(--line); margin-top:72px; padding-top:32px; }
+#said { font:400 24px/1.4 var(--serif); margin-top:28px; }
+footer { color:var(--mid); padding-block:72px 48px; }
+a { color:inherit; text-underline-offset:3px; }
+@media (max-width:640px) { main,header,footer { padding-inline:20px; } .ask { font-size:27px; margin-top:20px; } .ask.small { font-size:22px; } .tests { grid-template-columns:repeat(20,1fr); gap:3px; } }
+</style>
+</head>
+<body>
+<header><h1>Is this email test worth running?</h1></header>
+<main>
+  <form id="plan">
+    <p class="ask">My usual email gets <input name="low" inputmode="decimal" value="5" aria-label="Replies per 100 for your usual email"> replies from 100.
+    I hope a new one gets <input name="high" inputmode="decimal" value="9" aria-label="Replies per 100 you hope for">.
+    I can send <input class="wide" name="n" inputmode="numeric" value="100" aria-label="Emails of each version"> of each.</p>
+  </form>
+  <div aria-live="polite">
+    <p class="answer" id="odds"></p>
+    <div class="tests" id="tests" aria-hidden="true"></div>
+    <p class="note" id="key"></p>
+    <p class="note" id="advice"></p>
+  </div>
+  <section>
+    <h2>Already sent them?</h2>
+    <form id="real">
+      <p class="ask small">The usual one got <input name="y1" inputmode="numeric" value="5" aria-label="Replies to the usual email"> replies from <input class="wide" name="n1" inputmode="numeric" value="100" aria-label="Usual emails sent">.
+      The new one got <input name="y2" inputmode="numeric" value="9" aria-label="Replies to the new email"> from <input class="wide" name="n2" inputmode="numeric" value="100" aria-label="New emails sent">.</p>
+    </form>
+    <p id="said" aria-live="polite"></p>
+  </section>
+  <section>
+    <h2>How it decides</h2>
+    <p class="note" style="margin-top:12px">It calls a winner when it's at least 97.5% sure the better email is better, and its best estimate of the gap is 3 replies per 100 or more. It starts out assuming that about 5 in 100 cold emails get a reply, so a few lucky replies don't move it much.</p>
+    <p class="note">It assumes you choose at random who gets which email. If the new one goes to warmer people, no amount of arithmetic will fix that.</p>
+  </section>
+</main>
+<footer>Built after I planned a test like this and got its odds badly wrong. <a href="https://github.com/Moranetz/sales-instrument">How it works</a></footer>
+<script src="calc.js"></script>
+<script>
+const $ = id => document.getElementById(id), plan = $("plan"), real = $("real"), say = n => n.toLocaleString("en-US");
+const num = el => el.value.trim() === "" ? NaN : Number(el.value.replace(/[,%\s]/g, ""));
+const whole = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
+$("tests").innerHTML = "<i></i>".repeat(100);
+
+function drawPlan() {
+  const low = num(plan.low), high = num(plan.high), n = num(plan.n);
+  const clear = text => { $("odds").textContent = text; $("tests").hidden = true; $("tests").style.display = "none"; $("key").textContent = $("advice").textContent = ""; };
+  if (!(low >= 0 && low <= 100 && high >= 0 && high <= 100)) return clear("Replies need to be between 0 and 100.");
+  if (!whole(n, 1, 5000)) return clear("Emails need to be a whole number from 1 to 5,000.");
+  if (high <= low) return clear("The new email needs a higher number than the usual one.");
+  if (high - low < 3) return clear("That gap is under 3 replies per 100. This rule won't call a winner that small, however many you send.");
+  const share = calc.declared(high / 100, low / 100, n), hits = Math.round(share * 100);
+  const often = hits === 0 ? "almost never" : hits === 100 ? "nearly every time" : hits === 1 ? "about 1 time in 100" : `about ${hits} times in 100`;
+  $("odds").innerHTML = `If the new one really is that much better, your test would show it <b>${often}</b>.`;
+  $("tests").hidden = false; $("tests").style.display = "";
+  [...$("tests").children].forEach((d, k) => d.className = k < hits ? "hit" : "");
+  $("key").textContent = "Each square is one run of your test. The filled ones find the better email.";
+  const need = calc.needed(low / 100, high / 100);
+  $("advice").textContent = share >= 0.8 ? "That's a fair test. Decide the number now and don't stop early because one is ahead."
+    : need ? `To find it 80 times in 100, you'd need about ${say(need)} of each. If you don't have that many people, pick the email you like and keep going.`
+    : "Even 3,000 of each wouldn't find it 80 times in 100. Pick the email you like and keep going.";
+}
+
+function drawReal() {
+  const [y1, n1, y2, n2] = ["y1", "n1", "y2", "n2"].map(k => num(real[k]));
+  if (!whole(n1, 1, 5000) || !whole(n2, 1, 5000) || !whole(y1, 0, n1) || !whole(y2, 0, n2)) return $("said").textContent = "Use whole numbers, with no more replies than emails and up to 5,000 emails.";
+  $("said").textContent = {
+    "second": "The new one looks better. The gap is bigger than luck usually makes.",
+    "first": "The usual one looks better. The gap is bigger than luck usually makes.",
+    "second, small": "The new one looks better, but only by a little.",
+    "first, small": "The usual one looks better, but only by a little.",
+    "too close": "Too close to call. Luck could easily make a gap like this."
+  }[calc.verdict(y1, n1, y2, n2)];
+}
+let wait;
+plan.addEventListener("input", () => { clearTimeout(wait); wait = setTimeout(drawPlan, 200); });
+real.addEventListener("input", drawReal);
+for (const f of [plan, real]) f.addEventListener("submit", e => e.preventDefault());
+drawPlan(); drawReal();
+</script>
+</body>
+</html>

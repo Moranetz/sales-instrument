@@ -16,3 +16,5 @@ jobs:
       - run: python -m unittest discover -v tests
       - name: Empty study runs cleanly
         run: python scripts/analyze.py
+      - name: Page calculator
+        run: node tests/test_calc.js
