@@ -80,7 +80,7 @@ One operator wrote every message, so any effect belongs to that writer, that aud
 
 Related: [closing-evidence-atlas](https://github.com/Moranetz/closing-evidence-atlas), a search for experiments behind named closing techniques.
 
-If you're still working out who to write to, [How nine software companies sell](https://github.com/Moranetz/gtm-teardowns) comes before this.
+If you're still working out who to write to, [How nine software companies sell](https://github.com/Moranetz/gtm-teardowns) comes before this. When someone says yes, [Before you charge anyone](https://github.com/Moranetz/poseprompter-stripe-teardown) covers taking the payment.
 
 ## License
 
