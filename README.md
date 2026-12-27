@@ -18,10 +18,12 @@ The script scores each made-up test with the rules below. It needs Python 3.10 o
 
 | True reply rates | Emails per opener | Gap found |
 |---|---|---|
-| 5% and 9% | 100 | about 17% |
-| 5% and 12% | 100 | about 37% |
-| 5% and 15% | 100 | about 68% |
+| 5% and 9% | 100 | about 18% |
+| 5% and 12% | 100 | about 41% |
+| 5% and 15% | 100 | about 66% |
 | 5% and 9% | 650 | about 73% |
+
+Those figures come from 4,000 made-up tests each. The command above makes 400, so its answers can move by about five points between runs. Add `--runs 4000` for a steadier one.
 
 ## The test I planned
 

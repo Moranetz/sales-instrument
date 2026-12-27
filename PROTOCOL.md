@@ -53,9 +53,9 @@ That is only enough to find a big difference. `scripts/power.py` makes up studie
 
 | True reply rates | Messages per opener | Gap found |
 |---|---|---|
-| 5% and 9% | 100 | about 17% of the time |
-| 5% and 12% | 100 | about 37% |
-| 5% and 15% | 100 | about 68% |
+| 5% and 9% | 100 | about 18% of the time |
+| 5% and 12% | 100 | about 41% |
+| 5% and 15% | 100 | about 66% |
 | 5% and 9% | 650 | about 73% |
 
 So a "no difference" result from the first round won't mean the openers work equally well. The May version of this plan said 100 per opener had about 85% power to find 5% against 9%. That was wrong.
