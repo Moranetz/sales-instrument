@@ -102,7 +102,7 @@ Once a message goes out, any change to this plan goes in a file called `PROTOCOL
 
 I write every message and I'm the one being tested. Whatever wins is what worked for me, with those people, in those weeks.
 
-People aren't told they're part of a test. Names and addresses never go in this repository, only a short hash.
+People aren't told they're part of a test. Names and addresses never go in this repository, only a short hash. An opener or a note can still identify someone, so the tracking file stays on your computer. Take those columns out before you share it.
 
 ## 7. Reporting
 
