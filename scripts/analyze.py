@@ -68,10 +68,14 @@ def load_tracking(path: Path) -> dict[str, dict[str, int]]:
     counts = {c: {"n": 0, "y_reply": 0, "y_substantive": 0, "y_meeting": 0} for c in CONDITIONS}
     if not path.exists():
         return counts
+    waiting = 0
     with path.open("r", encoding="utf-8") as f:
         for row in csv.DictReader(f):
             cond = (row.get("condition") or "").strip()
             if cond not in counts:
+                continue
+            if not (row.get("reply_received") or "").strip():
+                waiting += 1  # no answer recorded yet, which is not the same as no reply
                 continue
             counts[cond]["n"] += 1
             if is_yes(row.get("reply_received")):
@@ -80,6 +84,8 @@ def load_tracking(path: Path) -> dict[str, dict[str, int]]:
                 counts[cond]["y_substantive"] += 1
             if is_yes(row.get("meeting_set")):
                 counts[cond]["y_meeting"] += 1
+    if waiting:
+        print(f"{waiting} message{'' if waiting == 1 else 's'} left out: no outcome recorded yet.", file=sys.stderr)
     return counts
 
 

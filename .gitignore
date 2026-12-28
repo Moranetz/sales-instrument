@@ -3,3 +3,6 @@ __pycache__/
 .DS_Store
 .env
 *.log
+# Openers and notes can identify the person you wrote to
+data/outreach_tracking.csv
+data/*.tmp

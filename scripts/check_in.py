@@ -19,6 +19,7 @@ from __future__ import annotations
 import argparse
 import csv
 import datetime
+import os
 import sys
 from pathlib import Path
 
@@ -59,6 +60,16 @@ def prompt_yes_no(label: str, default: str = "n") -> str:
 def prompt_string(label: str, default: str = "") -> str:
     val = input(f"{label} [{default}]: ").strip()
     return val or default
+
+
+def save(rows: list[dict], fields: list[str]) -> None:
+    """Write to a second file first, so stopping halfway can't leave half a file."""
+    tmp = TRACKING_PATH.with_suffix(".csv.tmp")
+    with tmp.open("w", encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=fields)
+        w.writeheader()
+        w.writerows(rows)
+    os.replace(tmp, TRACKING_PATH)
 
 
 def main() -> int:
@@ -116,17 +127,12 @@ def main() -> int:
         notes = prompt_string("Notes (optional)", r.get("notes", ""))
         if notes:
             r["notes"] = notes
+        save(rows, fields)  # after every message, so stopping partway keeps what was answered
         print()
-
-    # Write back
-    with TRACKING_PATH.open("w", encoding="utf-8", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=fields)
-        w.writeheader()
-        w.writerows(rows)
 
     print(f"✓ Updated {len(candidates)} rows in {TRACKING_PATH}")
     print()
-    print("Run python3 scripts/analyze.py to see updated posteriors.")
+    print("Run python3 scripts/analyze.py once the round is over (400 sends or 12 weeks).")
     return 0
 
 
