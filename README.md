@@ -1,5 +1,9 @@
 # sales-instrument
 
+<img src="docs/too-close.jpg" width="440" alt="A brass scale with 5 replies on one side and 9 on the other. The dial says TOO CLOSE TO CALL.">
+
+<sub>5 replies from 100 emails against 9 from 100. The words on the dial are the calculator's answer.</sub>
+
 A fair test can be too small to be worth running.
 
 Say your usual cold email gets 5 replies from 100 and a new one would get 9. That's nearly twice as good, and a test with 100 of each would find it about one time in six. The rest of the time you'd shrug and keep the old email.
@@ -72,7 +76,7 @@ Results are written to `results/posteriors_<outcome>_<prior>.csv` and `results/p
 
 ## Verification
 
-`node tests/test_calc.js` checks the page against the script. `python3 -m unittest discover tests` runs 15 tests. They check that the assignment is deterministic and balanced (4,000 synthetic IDs, each arm between 900 and 1,100), that the salt has not moved, that the tiers match §4.1, that hand-edited `Yes` and `TRUE` outcomes are counted, and that a synthetic 400-row study runs end to end and calls a 2% vs 12% split STRONG. Two more check that the sample-size script finds a big gap and misses a small one. GitHub Actions runs them on Python 3.10 and 3.12 on every push.
+`node tests/test_calc.js` checks the page against the script. `python3 -m unittest discover tests` runs 16 tests. They check that the assignment is deterministic and balanced (4,000 synthetic IDs, each arm between 900 and 1,100), that the salt has not moved, that the tiers match §4.1, that hand-edited `Yes` and `TRUE` outcomes are counted, and that a synthetic 400-row study runs end to end and calls a 2% vs 12% split STRONG. Two more check that the sample-size script finds a big gap and misses a small one. GitHub Actions runs them on Python 3.10 and 3.12 on every push.
 
 ## Limits
 
