@@ -76,7 +76,7 @@ def ensure_tracking_csv() -> None:
 def next_outreach_id() -> str:
     """outreach-NNNN where NNNN is the next available 4-digit suffix."""
     ensure_tracking_csv()
-    with TRACKING_PATH.open("r", encoding="utf-8") as f:
+    with TRACKING_PATH.open("r", encoding="utf-8-sig") as f:
         rows = list(csv.DictReader(f))
     # One above the highest ID in use, so deleting a row never reissues an old ID.
     used = [r.get("outreach_id") or "" for r in rows]
@@ -112,7 +112,7 @@ def main() -> int:
     print("=== sales-instrument Tier 1 — outreach decision logger ===\n")
 
     recipient = args.recipient or prompt("Recipient identifier (linkedin handle, email, or name slug)")
-    if not recipient:
+    if not recipient.strip():
         print("ERROR: recipient_id required", file=sys.stderr)
         return 1
 
