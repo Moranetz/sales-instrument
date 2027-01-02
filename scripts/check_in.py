@@ -83,7 +83,7 @@ def main() -> int:
         print(f"ERROR: {TRACKING_PATH} not found. Run log_outreach.py first.", file=sys.stderr)
         return 1
 
-    with TRACKING_PATH.open("r", encoding="utf-8") as f:
+    with TRACKING_PATH.open("r", encoding="utf-8-sig") as f:
         rows = list(csv.DictReader(f))
         fields = list(rows[0].keys()) if rows else []
 
