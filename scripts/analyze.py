@@ -69,7 +69,7 @@ def load_tracking(path: Path) -> dict[str, dict[str, int]]:
     if not path.exists():
         return counts
     waiting = 0
-    with path.open("r", encoding="utf-8") as f:
+    with path.open("r", encoding="utf-8-sig") as f:
         for row in csv.DictReader(f):
             cond = (row.get("condition") or "").strip()
             if cond not in counts:
@@ -164,6 +164,8 @@ def main() -> int:
 
     alpha_0, beta_0 = PRIORS[args.prior]
     tracking_path = Path(args.tracking)
+    if tracking_path != DEFAULT_TRACKING and not tracking_path.is_file():
+        p.error(f"there is no file at {tracking_path}")
     counts = load_tracking(tracking_path)
     total_n = sum(c["n"] for c in counts.values())
 
